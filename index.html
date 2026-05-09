@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang='es'>
+<head>
+<meta charset='UTF-8'>
+<meta name='viewport' content='width=device-width,initial-scale=1.0'>
+<title>Stick Fight Mejorado</title>
+<style>
+body{margin:0;background:#111;color:#fff;text-align:center;font-family:sans-serif}canvas{background:#222;max-width:100%;touch-action:none}#controls{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:10px}button{padding:15px;font-size:18px;border:none;border-radius:10px;background:#555;color:white}
+</style>
+</head>
+<body>
+<h2>Juego de Lucha Stickman</h2>
+<div id='status'></div>
+<canvas id='game' width='900' height='450'></canvas>
+<div id='controls'>
+<button onclick='move(-20)'>⬅</button><button onclick='jump()'>⬆</button><button onclick='move(20)'>➡</button>
+<button onclick='attack("punch")'>👊</button><button onclick='attack("kick")'>🦵</button><button onclick='flip()'>🤸</button>
+</div>
+<script>
+const c=document.getElementById('game'),ctx=c.getContext('2d');
+let level=1;
+function fighter(x,color){return{x,y:300,hp:100,vy:0,color,action:'idle',rot:0}}
+let p=fighter(200,'white'),ai=fighter(700,'red');
+function draw(o){ctx.save();ctx.translate(o.x,o.y);ctx.rotate(o.rot);ctx.strokeStyle=o.color;ctx.lineWidth=4;
+let arm=30,leg=25;
+if(o.action==='punch') arm=50;
+if(o.action==='kick') leg=50;
+if(o.action==='flip'){arm=15;leg=15;}
+ctx.beginPath();ctx.arc(0,-60,20,0,7);
+ctx.moveTo(0,-40);ctx.lineTo(0,20);
+ctx.moveTo(0,-20);ctx.lineTo(-arm,0);
+ctx.moveTo(0,-20);ctx.lineTo(arm,0);
+ctx.moveTo(0,20);ctx.lineTo(-leg,60);
+ctx.moveTo(0,20);ctx.lineTo(leg,60);
+ctx.stroke();ctx.restore();}
+function physics(o){o.y+=o.vy;o.vy+=1;if(o.y>300){o.y=300;o.vy=0;o.rot=0;if(o.action==='flip')o.action='idle'}}
+function update(){ctx.clearRect(0,0,900,450);physics(p);physics(ai);enemy();draw(p);draw(ai);check();document.getElementById('status').innerHTML=`Nivel ${level} | Tú ${p.hp} - IA ${ai.hp}`;requestAnimationFrame(update)}
+function move(d){p.x+=d}
+function jump(){if(p.y>=300)p.vy=-18}
+function attack(type){p.action=type;setTimeout(()=>p.action='idle',200);if(Math.abs(p.x-ai.x)<90)ai.hp-=type==='punch'?10:15}
+function flip(){p.action='flip';p.vy=-22;let spin=setInterval(()=>{p.rot+=0.4;if(p.y>=300){clearInterval(spin)}},30)}
+function enemy(){if(Math.random()<0.02*level)ai.x+=(p.x>ai.x?8:-8);if(Math.abs(ai.x-p.x)<80&&Math.random()<0.03*level){p.hp-=5;ai.action=Math.random()>0.5?'punch':'kick';setTimeout(()=>ai.action='idle',200)}}
+function check(){if(ai.hp<=0){level++;ai=fighter(700,'red');p.hp=100;alert('Ganaste nivel '+(level-1))}if(p.hp<=0){alert('Perdiste');level=1;p.hp=100;ai.hp=100}}
+window.addEventListener('keydown',e=>{if(e.key==='ArrowLeft')move(-20);if(e.key==='ArrowRight')move(20);if(e.key==='ArrowUp')jump();if(e.key==='a')attack('punch');if(e.key==='s')attack('kick');if(e.key==='d')flip();});
+update();
+</script>
+</body>
+</html>
+
